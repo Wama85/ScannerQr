@@ -14,8 +14,8 @@ android {
         applicationId = "com.softwama.scannerqr"
         minSdk = 21
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 3
+        versionName = "1.0.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -64,6 +64,13 @@ dependencies {
 
     // Inyección de dependencias (opcional)
     implementation("io.insert-koin:koin-androidx-compose:3.5.0")
+
+    //  Navigation Compose (NECESARIO para la nueva pantalla Profile)
+    implementation("androidx.navigation:navigation-compose:2.7.7")
+
+    // Opcional pero recomendado
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.4")
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -71,4 +78,6 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+
+    implementation("com.google.zxing:core:3.5.3")
 }

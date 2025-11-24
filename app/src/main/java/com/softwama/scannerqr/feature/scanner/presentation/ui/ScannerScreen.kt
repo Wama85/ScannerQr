@@ -14,19 +14,20 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import com.google.zxing.*
 import com.google.zxing.common.HybridBinarizer
 import com.softwama.scannerqr.feature.scanner.presentation.viewmodel.ScannerViewModel
-
 import java.nio.ByteBuffer
 import java.util.concurrent.Executors
 
@@ -39,7 +40,7 @@ fun ScannerScreen(viewModel: ScannerViewModel) {
         permisoConcedido = it
     }
 
-    // 📸 Lanzador para seleccionar imagen de galería
+    // Lanzador para seleccionar imagen de galería
     val galeriaLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
@@ -106,84 +107,239 @@ fun ScannerScreen(viewModel: ScannerViewModel) {
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // 📁 Botón para abrir galería
+            // Botón para abrir galería
             Button(
                 onClick = { galeriaLauncher.launch("image/*") },
                 modifier = Modifier.align(Alignment.CenterHorizontally)
             ) {
-                Text("📁 Escanear desde galería")
+                Text("🖼️ Escanear desde galería")
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
             val resultado by viewModel.result.collectAsState()
             resultado?.let { qr ->
-                val texto = qr.content
-
-                Text(
-                    text = "🔍 Tipo: ${qr.tipo}",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier.padding(top = 16.dp)
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                when (qr.tipo) {
-                    "Enlace web" -> {
-                        Text(
-                            text = texto,
-                            color = MaterialTheme.colorScheme.primary,
-                            textDecoration = TextDecoration.Underline,
-                            modifier = Modifier.clickable {
-                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(texto))
-                                context.startActivity(intent)
-                            }
-                        )
-                    }
-
-                    "Teléfono" -> {
-                        val phone = texto.removePrefix("TEL:")
-                        Text(
-                            text = "📞 Llamar al: $phone",
-                            color = MaterialTheme.colorScheme.primary,
-                            textDecoration = TextDecoration.Underline,
-                            modifier = Modifier.clickable {
-                                val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone"))
-                                context.startActivity(intent)
-                            }
-                        )
-                    }
-
-                    "Correo electrónico" -> {
-                        val email = texto.removePrefix("mailto:")
-                        Text(
-                            text = "📧 Enviar correo a: $email",
-                            color = MaterialTheme.colorScheme.primary,
-                            textDecoration = TextDecoration.Underline,
-                            modifier = Modifier.clickable {
-                                val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$email"))
-                                context.startActivity(intent)
-                            }
-                        )
-                    }
-
-                    "Red WiFi" -> {
-                        val ssid = Regex("S:(.*?);").find(texto)?.groupValues?.get(1) ?: "Desconocido"
-                        val pass = Regex("P:(.*?);").find(texto)?.groupValues?.get(1) ?: "Sin contraseña"
-                        Column {
-                            Text("📡 Red WiFi detectada:")
-                            Text("SSID: $ssid")
-                            Text("Contraseña: $pass")
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp)
+                    ) {
+                        // Header con tipo de QR
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "📋 Tipo: ${qr.tipo}",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
                         }
-                    }
 
-                    else -> {
-                        Text(
-                            text = texto,
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.padding(top = 8.dp)
+                        HorizontalDivider(
+                            modifier = Modifier.padding(vertical = 12.dp),
+                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
                         )
+
+                        // Contenido según el tipo
+                        when (qr.tipo) {
+                            "Enlace web" -> {
+                                Text(
+                                    text = "🔗 Enlace detectado",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.secondary,
+                                    modifier = Modifier.padding(bottom = 8.dp)
+                                )
+                                OutlinedCard(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable {
+                                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(qr.content))
+                                            context.startActivity(intent)
+                                        }
+                                ) {
+                                    Text(
+                                        text = qr.content,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.padding(12.dp)
+                                    )
+                                }
+                                Text(
+                                    text = "👆 Toca para abrir",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.secondary,
+                                    modifier = Modifier.padding(top = 4.dp)
+                                )
+                            }
+
+                            "Teléfono" -> {
+                                val phone = qr.content.removePrefix("TEL:")
+                                Text(
+                                    text = "📞 Número detectado",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.secondary,
+                                    modifier = Modifier.padding(bottom = 8.dp)
+                                )
+                                OutlinedCard(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable {
+                                            val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone"))
+                                            context.startActivity(intent)
+                                        }
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(12.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = phone,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                        Icon(
+                                            imageVector = Icons.Default.Phone,
+                                            contentDescription = "Llamar",
+                                            tint = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                }
+                                Text(
+                                    text = "👆 Toca para llamar",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.secondary,
+                                    modifier = Modifier.padding(top = 4.dp)
+                                )
+                            }
+
+                            "Correo electrónico" -> {
+                                val email = qr.content.removePrefix("mailto:")
+                                Text(
+                                    text = "📧 Email detectado",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.secondary,
+                                    modifier = Modifier.padding(bottom = 8.dp)
+                                )
+                                OutlinedCard(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable {
+                                            val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$email"))
+                                            context.startActivity(intent)
+                                        }
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(12.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = email,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                        Icon(
+                                            imageVector = Icons.Default.Email,
+                                            contentDescription = "Email",
+                                            tint = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                }
+                                Text(
+                                    text = "👆 Toca para enviar email",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.secondary,
+                                    modifier = Modifier.padding(top = 4.dp)
+                                )
+                            }
+
+                            "Red WiFi" -> {
+                                val ssid = Regex("S:(.*?);").find(qr.content)?.groupValues?.get(1) ?: "Desconocido"
+                                val pass = Regex("P:(.*?);").find(qr.content)?.groupValues?.get(1) ?: "Sin contraseña"
+
+                                Text(
+                                    text = "📡 Red WiFi detectada",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.secondary,
+                                    modifier = Modifier.padding(bottom = 8.dp)
+                                )
+                                OutlinedCard(
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(12.dp)
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween
+                                        ) {
+                                            Text(
+                                                text = "SSID:",
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = MaterialTheme.colorScheme.secondary
+                                            )
+                                            Text(
+                                                text = ssid,
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                        }
+                                        Spacer(modifier = Modifier.height(8.dp))
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween
+                                        ) {
+                                            Text(
+                                                text = "Contraseña:",
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = MaterialTheme.colorScheme.secondary
+                                            )
+                                            Text(
+                                                text = pass,
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            else -> {
+                                Text(
+                                    text = "📄 Texto detectado",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.secondary,
+                                    modifier = Modifier.padding(bottom = 8.dp)
+                                )
+                                OutlinedCard(
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(
+                                        text = qr.content,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        modifier = Modifier.padding(12.dp)
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }

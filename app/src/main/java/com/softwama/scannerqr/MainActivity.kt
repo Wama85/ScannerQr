@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import com.softwama.scannerqr.features.scanner.domain.usecase.ProcessQrCodeUseCase
 import com.softwama.scannerqr.feature.scanner.presentation.viewmodel.ScannerViewModel
 import com.softwama.scannerqr.features.scanner.presentation.ui.ScannerScreen
+import com.softwama.scannerqr.navigation.AppNavigation
 
 
 import com.softwama.scannerqr.ui.theme.ScannerQrTheme
@@ -31,7 +32,7 @@ class MainActivity : ComponentActivity() {
                     color = MaterialTheme.colorScheme.background
                 ) {
                     // ✅ Llamar a la pantalla del escáner
-                    ScannerScreen(viewModel = viewModel)
+                    AppNavigation(viewModel = viewModel)
                 }
             }
         }
